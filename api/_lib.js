@@ -5,11 +5,18 @@ export const sql = neon(process.env.DATABASE_URL);
 
 let ready;
 export const init = () =>
-  (ready ??= sql`CREATE TABLE IF NOT EXISTS discord_users(
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    avatar TEXT NOT NULL
-  )`.catch((e) => { ready = undefined; throw e; }));
+  (ready ??= (async () => {
+    await sql`CREATE TABLE IF NOT EXISTS discord_users(
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      avatar TEXT NOT NULL
+    )`;
+    await sql`CREATE TABLE IF NOT EXISTS sessions(
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES discord_users(id) ON DELETE CASCADE,
+      expires_at TIMESTAMPTZ NOT NULL
+    )`;
+  })().catch((e) => { ready = undefined; throw e; }));
 
 export const redirectUri = `${process.env.APP_URL}/api/callback`;
 
@@ -21,25 +28,31 @@ export const avatarUrl = (u) =>
 export const post = (req, res) =>
   req.method === "POST" || (res.status(405).json({ error: "method not allowed" }), false);
 
-const sign = (v) =>
-  crypto.createHmac("sha256", process.env.SESSION_SECRET).update(v).digest("hex");
-
 const WEEK = 7 * 24 * 3600;
+const attrs = "HttpOnly; Secure; SameSite=Lax; Path=/";
+const digest = (t) => crypto.createHash("sha256").update(t).digest("hex");
+const token = (req) => (req.headers.cookie || "").match(/sid=([a-f0-9]{64})/)?.[1];
 
-export const cookie = (id) => {
-  const p = Buffer.from(JSON.stringify({ u: id, e: Date.now() + WEEK * 1000 })).toString("base64url");
-  return `sid=${p}.${sign(p)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${WEEK}`;
+export const clearCookie = `sid=; ${attrs}; Max-Age=0`;
+
+export const createSession = async (userId) => {
+  const t = crypto.randomBytes(32).toString("hex");
+  await sql`DELETE FROM sessions WHERE expires_at < now()`;
+  await sql`INSERT INTO sessions(id, user_id, expires_at) VALUES(${digest(t)}, ${userId}, now() + interval '7 days')`;
+  return `sid=${t}; ${attrs}; Max-Age=${WEEK}`;
 };
 
-export const clearCookie = "sid=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0";
+export const session = async (req) => {
+  const t = token(req);
+  if (!t) return null;
+  await init();
+  const [row] = await sql`SELECT user_id FROM sessions WHERE id = ${digest(t)} AND expires_at > now()`;
+  return row?.user_id ?? null;
+};
 
-export const session = (req) => {
-  const t = (req.headers.cookie || "").match(/sid=([\w.-]+)/)?.[1];
-  const [p, s] = (t || "").split(".");
-  if (!p || !s) return null;
-  const a = Buffer.from(s);
-  const b = Buffer.from(sign(p));
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
-  const d = JSON.parse(Buffer.from(p, "base64url").toString());
-  return d.e > Date.now() ? d.u : null;
+export const destroySession = async (req) => {
+  const t = token(req);
+  if (!t) return;
+  await init();
+  await sql`DELETE FROM sessions WHERE id = ${digest(t)}`;
 };
