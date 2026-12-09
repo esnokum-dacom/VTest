@@ -5,21 +5,13 @@ export const sql = neon(process.env.DATABASE_URL);
 
 let ready;
 export const init = () =>
-  (ready ??= (async () => {
-    await sql`CREATE TABLE IF NOT EXISTS users(
-      id SERIAL PRIMARY KEY,
-      username TEXT UNIQUE NOT NULL,
-      salt TEXT NOT NULL,
-      hash TEXT NOT NULL
-    )`;
-    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name TEXT`;
-  })().catch((e) => { ready = undefined; throw e; }));
+  (ready ??= sql`CREATE TABLE IF NOT EXISTS discord_users(
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    avatar TEXT NOT NULL
+  )`.catch((e) => { ready = undefined; throw e; }));
 
-export const hash = (pw, salt) => crypto.scryptSync(pw, salt, 64).toString("hex");
-
-export const valid = (u, p) =>
-  typeof u === "string" && typeof p === "string" &&
-  u.length >= 3 && u.length <= 32 && p.length >= 8 && p.length <= 128;
+export const redirectUri = `${process.env.APP_URL}/api/callback`;
 
 export const post = (req, res) =>
   req.method === "POST" || (res.status(405).json({ error: "method not allowed" }), false);
@@ -29,8 +21,8 @@ const sign = (v) =>
 
 const WEEK = 7 * 24 * 3600;
 
-export const cookie = (username) => {
-  const p = Buffer.from(JSON.stringify({ u: username, e: Date.now() + WEEK * 1000 })).toString("base64url");
+export const cookie = (id) => {
+  const p = Buffer.from(JSON.stringify({ u: id, e: Date.now() + WEEK * 1000 })).toString("base64url");
   return `sid=${p}.${sign(p)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${WEEK}`;
 };
 

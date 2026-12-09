@@ -3,92 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Auth demo</title>
+<title>Discord login</title>
 <style>
   body { font-family: system-ui, sans-serif; max-width: 320px; margin: 4rem auto; }
-  input, button { display: block; width: 100%; box-sizing: border-box; margin: .5rem 0; padding: .5rem; }
-  .row { display: flex; gap: .5rem; }
-  #msg { min-height: 1.5em; color: #b00; }
-  #msg.ok { color: #080; }
+  .btn { display: block; box-sizing: border-box; width: 100%; margin: .5rem 0; padding: .6rem; text-align: center; border: 0; border-radius: 4px; background: #5865f2; color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
+  .btn.plain { background: #e8e8ec; color: #000; border: 1px solid #888; }
+  .me, li { display: flex; align-items: center; gap: .6rem; }
+  img { width: 32px; height: 32px; border-radius: 50%; }
+  .me img { width: 48px; height: 48px; }
+  ul { list-style: none; padding: 0; }
+  li { margin: .4rem 0; }
 </style>
 </head>
 <body>
-<div id="guest">
+<div id="guest" hidden>
   <h2>Sign in</h2>
-  <input id="username" placeholder="username" autocomplete="username">
-  <input id="name" placeholder="display name (register only)" autocomplete="nickname">
-  <input id="password" type="password" placeholder="password" autocomplete="current-password">
-  <div class="row">
-    <button id="login">Login</button>
-    <button id="register">Register</button>
-  </div>
+  <a class="btn" href="/api/discord">Login with Discord</a>
 </div>
 <div id="member" hidden>
-  <h2>Welcome, <span id="who"></span></h2>
+  <div class="me"><img id="avatar" alt=""><h2>Welcome, <span id="who"></span></h2></div>
   <h3>Users</h3>
   <ul id="users"></ul>
-  <button id="logout">Logout</button>
+  <button class="btn plain" id="logout">Logout</button>
 </div>
-<p id="msg"></p>
 <script>
 const $ = (id) => document.getElementById(id);
 
-const api = async (method, url, body) => {
-  const res = await fetch(url, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: body && JSON.stringify(body),
-  });
+const api = async (method, url) => {
+  const res = await fetch(url, { method });
   return { ok: res.ok, data: await res.json() };
 };
 
-const say = (text, ok) => {
-  $("msg").textContent = text;
-  $("msg").className = ok ? "ok" : "";
+const row = (u) => {
+  const li = document.createElement("li");
+  const img = document.createElement("img");
+  img.src = u.avatar;
+  img.alt = "";
+  const name = document.createElement("span");
+  name.textContent = u.name;
+  li.append(img, name);
+  return li;
 };
 
-const render = (username) => {
-  $("guest").hidden = !!username;
-  $("member").hidden = !username;
-  $("who").textContent = username || "";
-  if (username) loadUsers();
-};
-
-const loadUsers = async () => {
+const render = async (me) => {
+  $("guest").hidden = !!me;
+  $("member").hidden = !me;
+  if (!me) return;
+  $("avatar").src = me.avatar;
+  $("who").textContent = me.name;
   const { ok, data } = await api("GET", "/api/users");
-  const ul = $("users");
-  ul.replaceChildren();
-  if (!ok) return;
-  for (const name of data.users) {
-    const li = document.createElement("li");
-    li.textContent = name;
-    ul.append(li);
-  }
+  $("users").replaceChildren(...(ok ? data.users.map(row) : []));
 };
-
-const creds = () => ({ username: $("username").value, password: $("password").value });
 
 const refresh = async () => {
   const { ok, data } = await api("GET", "/api/me");
-  render(ok ? data.username : null);
-};
-
-$("register").onclick = async () => {
-  const { ok, data } = await api("POST", "/api/register", { ...creds(), name: $("name").value });
-  say(ok ? "registered, now login" : data.error, ok);
-};
-
-$("login").onclick = async () => {
-  const { ok, data } = await api("POST", "/api/login", creds());
-  if (!ok) return say(data.error);
-  $("password").value = "";
-  say("");
-  refresh();
+  render(ok ? data : null);
 };
 
 $("logout").onclick = async () => {
   await api("POST", "/api/logout");
-  say("logged out", true);
   refresh();
 };
 
