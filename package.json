@@ -2,6 +2,9 @@
   "name": "vercel-auth",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node --test tests/tree.test.js"
+  },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0"
   }

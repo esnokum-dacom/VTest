@@ -3,84 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Discord login</title>
+<meta name="theme-color" content="#f2f5f7">
+<title>Christmas Tree</title>
+<link rel="preconnect" href="https://cdn.discordapp.com" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23177a4c' d='M16 2 26 14h-5l7 10H4l7-10H6z'/%3E%3Crect x='13' y='24' width='6' height='6' fill='%238a5a3b'/%3E%3C/svg%3E">
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 320px; margin: 4rem auto; }
-  .btn { display: block; box-sizing: border-box; width: 100%; margin: .5rem 0; padding: .6rem; text-align: center; border: 0; border-radius: 4px; background: #5865f2; color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
-  .btn.plain { background: #e8e8ec; color: #000; border: 1px solid #888; }
-  .me, li { display: flex; align-items: center; gap: .6rem; }
-  img { width: 32px; height: 32px; border-radius: 50%; }
-  .me img { width: 48px; height: 48px; }
-  ul { list-style: none; padding: 0; }
-  #msg { color: #b00; min-height: 1.5em; }
-  li { margin: .4rem 0; }
+  :root {
+    --accent: #177a4c;
+    --bg: #f2f5f7;
+    --card: #fff;
+    --ink: #1f2a32;
+    --muted: #63727d;
+    --line: #dde5ea;
+    --ornament: 52px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  [hidden] { display: none !important; }
+  button { font: inherit; }
+
+  /* ---------- header ---------- */
+  .topbar { max-width: 860px; margin: 0 auto; padding: 22px 20px 0; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark { width: 22px; height: 24px; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -.02em; }
+  #summary { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  #accents { display: flex; gap: 8px; }
+  .swatch { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 3px solid var(--bg); background: var(--swatch); cursor: pointer; outline: 1px solid transparent; outline-offset: 1px; transition: outline-color .15s; }
+  .swatch[aria-pressed="true"] { outline-color: var(--swatch); }
+  .me-chip { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 4px; font-size: 13px; }
+  .me-chip img { width: 28px; height: 28px; border-radius: 50%; background: var(--bg); }
+  #logout { border: 0; background: none; color: var(--muted); font-size: 12px; cursor: pointer; padding: 4px 6px; }
+  #logout:hover { color: var(--ink); text-decoration: underline; }
+
+  /* ---------- stage ---------- */
+  .stage { position: relative; max-width: 860px; margin: 6px auto 0; padding: 14px 16px 34px; }
+  .snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .snow i { position: absolute; top: -12px; left: var(--x); width: var(--size); height: var(--size); border-radius: 50%; background: #c7d4dd; opacity: .75; animation: fall var(--duration) linear infinite; animation-delay: var(--delay); }
+  @keyframes fall { to { transform: translate(var(--drift), 105vh); } }
+
+  .tree { position: relative; width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+  .star { width: 40px; height: 40px; background: var(--accent); clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); margin-bottom: 4px; animation: pop .5s cubic-bezier(.2, .8, .3, 1.2) backwards; }
+  #floors { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+
+  .floor { position: relative; }
+  .tier { position: absolute; inset: 0; background: var(--accent); }
+  .floor:nth-child(even) .tier { background: color-mix(in srgb, var(--accent) 88%, #fff); }
+  .floor--empty .tier { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .floor--empty::after { content: "Next floor"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; letter-spacing: .05em; color: var(--muted); }
+
+  .lights { position: absolute; left: 0; right: 0; bottom: 6px; height: 8px; pointer-events: none; }
+  .lights i { position: absolute; bottom: 0; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #fff; animation: twinkle 2.6s ease-in-out infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
+  .ornament { position: absolute; top: 0; left: 0; width: var(--ornament); height: var(--ornament); padding: 4px; border: 0; border-radius: 50%; background: var(--card); outline: 1px solid rgb(0 0 0 / .06); cursor: default; display: grid; place-items: center; z-index: 2; animation: pop .45s cubic-bezier(.2, .8, .3, 1.2) backwards; }
+  .ornament:hover, .ornament:focus-visible { z-index: 6; }
+  .ornament img { position: relative; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--card); }
+  .initial { position: absolute; inset: 4px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, #fff); color: var(--accent); display: grid; place-items: center; font-size: 18px; font-weight: 600; }
+  .tip { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .ornament:hover .tip, .ornament:focus-visible .tip { opacity: 1; }
+  @keyframes pop { from { scale: .3; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+  .trunk { width: 36px; height: 30px; background: #8a5a3b; border-radius: 3px; margin-top: 2px; }
+  .ground { width: min(520px, 92%); height: 22px; background: #e0e8ee; border-radius: 50%; margin-top: -8px; }
+  #empty { text-align: center; color: var(--muted); font-size: 14px; margin: 18px 0 0; }
+  .legend { max-width: 860px; margin: 0 auto; padding: 0 20px 30px; text-align: center; font-size: 12px; color: var(--muted); }
+  #loading, #msg { text-align: center; color: var(--muted); font-size: 14px; }
+  #msg { color: #b00; min-height: 1.4em; }
+
+  /* ---------- guest card ---------- */
+  .card { max-width: 380px; margin: 40px auto; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px 28px; text-align: center; }
+  .card h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -.02em; }
+  .card p { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+  .mini-tree { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 20px; }
+  .mini-tree i { display: block; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .mini-tree i:nth-child(1) { width: 54px; height: 38px; }
+  .mini-tree i:nth-child(2) { width: 80px; height: 44px; }
+  .mini-tree i:nth-child(3) { width: 106px; height: 50px; }
+  .mini-tree b { width: 16px; height: 14px; background: #8a5a3b; border-radius: 2px; }
+  .btn { display: block; box-sizing: border-box; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+
+  body.paused .snow i, body.paused .lights i { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .snow { display: none; }
+  }
 </style>
 </head>
 <body>
-<div id="guest" hidden>
-  <h2>Sign in</h2>
-  <a class="btn" href="/api/discord">Login with Discord</a>
-  <p id="msg"></p>
-</div>
-<div id="member" hidden>
-  <div class="me"><img id="avatar" alt=""><h2>Welcome, <span id="who"></span></h2></div>
-  <h3>Users</h3>
-  <ul id="users"></ul>
-  <button class="btn plain" id="logout">Logout</button>
-</div>
-<script>
-const $ = (id) => document.getElementById(id);
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div>
+      <h1>Christmas Tree</h1>
+      <p id="summary">Every member, one ornament.</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div id="accents" role="group" aria-label="Accent color"></div>
+    <div class="me-chip" id="member-chip" hidden>
+      <img id="avatar" alt="" width="28" height="28">
+      <span id="who"></span>
+      <button id="logout" type="button">Logout</button>
+    </div>
+  </div>
+</header>
 
-const api = async (method, url) => {
-  const res = await fetch(url, { method });
-  return { ok: res.ok, data: await res.json() };
-};
+<p id="msg" role="alert"></p>
+<p id="loading">Decorating the tree…</p>
 
-const pic = (img, u) => {
-  img.onerror = () => {
-    img.onerror = null;
-    img.src = `/api/avatar?id=${u.id}`;
-  };
-  img.src = u.avatar;
-};
+<main>
+  <section id="guest" class="card" hidden>
+    <div class="mini-tree" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+    <h2>Join the tree</h2>
+    <p>Sign in with Discord and take your spot as an ornament on a floor of the community tree.</p>
+    <a class="btn" href="/api/discord">Login with Discord</a>
+  </section>
 
-const row = (u) => {
-  const li = document.createElement("li");
-  const img = document.createElement("img");
-  img.alt = "";
-  img.loading = "lazy";
-  pic(img, u);
-  const name = document.createElement("span");
-  name.textContent = u.name;
-  li.append(img, name);
-  return li;
-};
+  <div id="member" hidden>
+    <section class="stage" aria-label="Community Christmas tree">
+      <div class="snow" id="snow" aria-hidden="true"></div>
+      <div class="tree" id="tree">
+        <div class="star" aria-hidden="true"></div>
+        <div id="floors"></div>
+        <div class="trunk" aria-hidden="true"></div>
+        <div class="ground" aria-hidden="true"></div>
+      </div>
+      <p id="empty" hidden>No one has joined yet — be the first ornament.</p>
+    </section>
+    <p class="legend">Up to 8 people per floor · a new floor opens as soon as the newest one has 6</p>
+  </div>
+</main>
 
-const render = (me, users) => {
-  $("guest").hidden = !!me;
-  $("member").hidden = !me;
-  if (!me) return;
-  pic($("avatar"), me);
-  $("who").textContent = me.name;
-  $("users").replaceChildren(...users.map(row));
-};
-
-const refresh = async () => {
-  const [me, users] = await Promise.all([api("GET", "/api/me"), api("GET", "/api/users")]);
-  render(me.ok ? me.data : null, users.ok ? users.data.users : []);
-};
-
-$("logout").onclick = async () => {
-  await api("POST", "/api/logout");
-  refresh();
-};
-
-if (new URLSearchParams(location.search).has("error")) {
-  $("msg").textContent = "Login failed, please try again.";
-  history.replaceState(null, "", "/");
-}
-
-refresh();
-</script>
+<script type="module" src="/app.js"></script>
 </body>
 </html>
