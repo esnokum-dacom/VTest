@@ -6,7 +6,7 @@ export default async (req, res) => {
   const { username, password, name } = req.body ?? {};
   const display = typeof name === "string" ? name.trim() : "";
   if (!valid(username, password) || display.length < 2 || display.length > 32)
-    return res.status(400).json({ error: "username 3-32, password 8-128, name 2-32 chars" });
+    return res.status(400).json({ error: "email 3-32, password 8-128, username 2-32 chars" });
   await init();
   const salt = crypto.randomBytes(16).toString("hex");
   try {
