@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auth demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 320px; margin: 4rem auto; }
+  input, button { display: block; width: 100%; box-sizing: border-box; margin: .5rem 0; padding: .5rem; }
+  .row { display: flex; gap: .5rem; }
+  #msg { min-height: 1.5em; color: #b00; }
+  #msg.ok { color: #080; }
+</style>
+</head>
+<body>
+<div id="guest">
+  <h2>Sign in</h2>
+  <input id="username" placeholder="username" autocomplete="username">
+  <input id="password" type="password" placeholder="password" autocomplete="current-password">
+  <div class="row">
+    <button id="login">Login</button>
+    <button id="register">Register</button>
+  </div>
+</div>
+<div id="member" hidden>
+  <h2>Welcome, <span id="who"></span></h2>
+  <button id="logout">Logout</button>
+</div>
+<p id="msg"></p>
+<script>
+const $ = (id) => document.getElementById(id);
+
+const api = async (method, url, body) => {
+  const res = await fetch(url, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body && JSON.stringify(body),
+  });
+  return { ok: res.ok, data: await res.json() };
+};
+
+const say = (text, ok) => {
+  $("msg").textContent = text;
+  $("msg").className = ok ? "ok" : "";
+};
+
+const render = (username) => {
+  $("guest").hidden = !!username;
+  $("member").hidden = !username;
+  $("who").textContent = username || "";
+};
+
+const creds = () => ({ username: $("username").value, password: $("password").value });
+
+const refresh = async () => {
+  const { ok, data } = await api("GET", "/api/me");
+  render(ok ? data.username : null);
+};
+
+$("register").onclick = async () => {
+  const { ok, data } = await api("POST", "/api/register", creds());
+  say(ok ? "registered, now login" : data.error, ok);
+};
+
+$("login").onclick = async () => {
+  const { ok, data } = await api("POST", "/api/login", creds());
+  if (!ok) return say(data.error);
+  $("password").value = "";
+  say("");
+  refresh();
+};
+
+$("logout").onclick = async () => {
+  await api("POST", "/api/logout");
+  say("logged out", true);
+  refresh();
+};
+
+refresh();
+</script>
+</body>
+</html>
