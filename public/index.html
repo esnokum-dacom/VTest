@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f2f5f7">
-<title>Christmas Tree</title>
+<title>Orphans Christmas Tree</title>
 <link rel="preconnect" href="https://cdn.discordapp.com" crossorigin>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23177a4c' d='M16 2 26 14h-5l7 10H4l7-10H6z'/%3E%3Crect x='13' y='24' width='6' height='6' fill='%238a5a3b'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   :root {
     --accent: #177a4c;
@@ -22,7 +24,6 @@
   [hidden] { display: none !important; }
   button { font: inherit; }
 
-  /* ---------- header ---------- */
   .topbar { max-width: 860px; margin: 0 auto; padding: 22px 20px 0; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand-mark { width: 22px; height: 24px; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
@@ -37,7 +38,6 @@
   #logout { border: 0; background: none; color: var(--muted); font-size: 12px; cursor: pointer; padding: 4px 6px; }
   #logout:hover { color: var(--ink); text-decoration: underline; }
 
-  /* ---------- stage ---------- */
   .stage { position: relative; max-width: 860px; margin: 6px auto 0; padding: 14px 16px 34px; }
   .snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .snow i { position: absolute; top: -12px; left: var(--x); width: var(--size); height: var(--size); border-radius: 50%; background: #c7d4dd; opacity: .75; animation: fall var(--duration) linear infinite; animation-delay: var(--delay); }
@@ -72,7 +72,6 @@
   #loading, #msg { text-align: center; color: var(--muted); font-size: 14px; }
   #msg { color: #b00; min-height: 1.4em; }
 
-  /* ---------- guest card ---------- */
   .card { max-width: 380px; margin: 40px auto; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px 28px; text-align: center; }
   .card h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -.02em; }
   .card p { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
@@ -96,7 +95,7 @@
   <div class="brand">
     <span class="brand-mark" aria-hidden="true"></span>
     <div>
-      <h1>Christmas Tree</h1>
+      <h1>Orphans Christmas Tree</h1>
       <p id="summary">Every member, one ornament.</p>
     </div>
   </div>
@@ -117,7 +116,7 @@
   <section id="guest" class="card" hidden>
     <div class="mini-tree" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
     <h2>Join the tree</h2>
-    <p>Sign in with Discord and take your spot as an ornament on a floor of the community tree.</p>
+    <p>Sign in with Discord and take your spot in a floor of the community tree of Orphans Purgatory.</p>
     <a class="btn" href="/api/discord">Login with Discord</a>
   </section>
 
