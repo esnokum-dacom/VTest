@@ -36,30 +36,38 @@ const api = async (method, url) => {
   return { ok: res.ok, data: await res.json() };
 };
 
+const pic = (img, u) => {
+  img.onerror = () => {
+    img.onerror = null;
+    img.src = `/api/avatar?id=${u.id}`;
+  };
+  img.src = u.avatar;
+};
+
 const row = (u) => {
   const li = document.createElement("li");
   const img = document.createElement("img");
-  img.src = `/api/avatar?id=${u.id}`;
   img.alt = "";
+  img.loading = "lazy";
+  pic(img, u);
   const name = document.createElement("span");
   name.textContent = u.name;
   li.append(img, name);
   return li;
 };
 
-const render = async (me) => {
+const render = (me, users) => {
   $("guest").hidden = !!me;
   $("member").hidden = !me;
   if (!me) return;
-  $("avatar").src = `/api/avatar?id=${me.id}`;
+  pic($("avatar"), me);
   $("who").textContent = me.name;
-  const { ok, data } = await api("GET", "/api/users");
-  $("users").replaceChildren(...(ok ? data.users.map(row) : []));
+  $("users").replaceChildren(...users.map(row));
 };
 
 const refresh = async () => {
-  const { ok, data } = await api("GET", "/api/me");
-  render(ok ? data : null);
+  const [me, users] = await Promise.all([api("GET", "/api/me"), api("GET", "/api/users")]);
+  render(me.ok ? me.data : null, users.ok ? users.data.users : []);
 };
 
 $("logout").onclick = async () => {
