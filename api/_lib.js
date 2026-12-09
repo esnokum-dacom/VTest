@@ -13,6 +13,11 @@ export const init = () =>
 
 export const redirectUri = `${process.env.APP_URL}/api/callback`;
 
+export const avatarUrl = (u) =>
+  u.avatar
+    ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}?size=128`
+    : `https://cdn.discordapp.com/embed/avatars/${(BigInt(u.id) >> 22n) % 6n}.png`;
+
 export const post = (req, res) =>
   req.method === "POST" || (res.status(405).json({ error: "method not allowed" }), false);
 

@@ -1,11 +1,6 @@
-import { sql, init, cookie, redirectUri } from "./_lib.js";
+import { sql, init, cookie, redirectUri, avatarUrl } from "./_lib.js";
 
 const clearState = "oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=0";
-
-const avatarUrl = (u) =>
-  u.avatar
-    ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}?size=128`
-    : `https://cdn.discordapp.com/embed/avatars/${(BigInt(u.id) >> 22n) % 6n}.png`;
 
 export default async (req, res) => {
   const { code, state, error } = req.query;
