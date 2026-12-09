@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { sql, init, hash, valid, post, cookie } from "./_lib.js";
 
 export default async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   if (!post(req, res)) return;
   const { username, password } = req.body ?? {};
   if (!valid(username, password)) return res.status(401).json({ error: "invalid credentials" });

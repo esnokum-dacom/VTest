@@ -5,12 +5,15 @@ export const sql = neon(process.env.DATABASE_URL);
 
 let ready;
 export const init = () =>
-  (ready ??= sql`CREATE TABLE IF NOT EXISTS users(
-    id SERIAL PRIMARY KEY,
-    username TEXT UNIQUE NOT NULL,
-    salt TEXT NOT NULL,
-    hash TEXT NOT NULL
-  )`.catch((e) => { ready = undefined; throw e; }));
+  (ready ??= (async () => {
+    await sql`CREATE TABLE IF NOT EXISTS users(
+      id SERIAL PRIMARY KEY,
+      username TEXT UNIQUE NOT NULL,
+      salt TEXT NOT NULL,
+      hash TEXT NOT NULL
+    )`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name TEXT`;
+  })().catch((e) => { ready = undefined; throw e; }));
 
 export const hash = (pw, salt) => crypto.scryptSync(pw, salt, 64).toString("hex");
 

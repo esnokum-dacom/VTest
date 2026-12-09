@@ -16,6 +16,7 @@
 <div id="guest">
   <h2>Sign in</h2>
   <input id="username" placeholder="username" autocomplete="username">
+  <input id="name" placeholder="display name (register only)" autocomplete="nickname">
   <input id="password" type="password" placeholder="password" autocomplete="current-password">
   <div class="row">
     <button id="login">Login</button>
@@ -24,6 +25,8 @@
 </div>
 <div id="member" hidden>
   <h2>Welcome, <span id="who"></span></h2>
+  <h3>Users</h3>
+  <ul id="users"></ul>
   <button id="logout">Logout</button>
 </div>
 <p id="msg"></p>
@@ -48,6 +51,19 @@ const render = (username) => {
   $("guest").hidden = !!username;
   $("member").hidden = !username;
   $("who").textContent = username || "";
+  if (username) loadUsers();
+};
+
+const loadUsers = async () => {
+  const { ok, data } = await api("GET", "/api/users");
+  const ul = $("users");
+  ul.replaceChildren();
+  if (!ok) return;
+  for (const name of data.users) {
+    const li = document.createElement("li");
+    li.textContent = name;
+    ul.append(li);
+  }
 };
 
 const creds = () => ({ username: $("username").value, password: $("password").value });
@@ -58,7 +74,7 @@ const refresh = async () => {
 };
 
 $("register").onclick = async () => {
-  const { ok, data } = await api("POST", "/api/register", creds());
+  const { ok, data } = await api("POST", "/api/register", { ...creds(), name: $("name").value });
   say(ok ? "registered, now login" : data.error, ok);
 };
 
