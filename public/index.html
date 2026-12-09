@@ -9,7 +9,27 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/icon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/unifrakturmaguntia-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Set the theme before first paint so there is no light/dark flash.
+  (() => {
+    try {
+      const saved = localStorage.getItem("theme");
+      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    } catch {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>
 <style>
+  @font-face {
+    font-family: "Unifraktur";
+    src: url("/fonts/unifrakturmaguntia-latin.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
   :root {
     --accent: #177a4c;
     --bg: #f2f5f7;
@@ -17,7 +37,27 @@
     --ink: #1f2a32;
     --muted: #63727d;
     --line: #dde5ea;
+    --mix: #fff;
+    --snow: #c7d4dd;
+    --ground: #e0e8ee;
+    --hairline: rgb(0 0 0 / .06);
+    --bauble: #fff;
+    --error: #b00;
     --ornament: 52px;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1012;
+    --card: #161b1e;
+    --ink: #eef2f4;
+    --muted: #93a1aa;
+    --line: #293136;
+    --mix: #000;
+    --snow: #56646e;
+    --ground: #1b2327;
+    --hairline: rgb(255 255 255 / .14);
+    --error: #f08a93;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
@@ -27,9 +67,12 @@
   .topbar { max-width: 860px; margin: 0 auto; padding: 22px 20px 0; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand-mark { width: 22px; height: 24px; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-  h1 { font-size: 20px; margin: 0; letter-spacing: -.02em; }
+  h1 { font-family: "Unifraktur", "Old English Text MT", Georgia, serif; font-size: 26px; font-weight: 400; line-height: 1.1; margin: 0; }
   #summary { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
   .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .theme-toggle { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: linear-gradient(90deg, #111 50%, #fff 50%); cursor: pointer; transition: transform .3s ease; }
+  .theme-toggle:hover, .theme-toggle:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
+  :root[data-theme="dark"] .theme-toggle { transform: rotate(180deg); }
   #accents { display: flex; gap: 8px; }
   .swatch { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 3px solid var(--bg); background: var(--swatch); cursor: pointer; outline: 1px solid transparent; outline-offset: 1px; transition: outline-color .15s; }
   .swatch[aria-pressed="true"] { outline-color: var(--swatch); }
@@ -40,40 +83,48 @@
 
   .stage { position: relative; max-width: 860px; margin: 6px auto 0; padding: 14px 16px 34px; }
   .snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-  .snow i { position: absolute; top: -12px; left: var(--x); width: var(--size); height: var(--size); border-radius: 50%; background: #c7d4dd; opacity: .75; animation: fall var(--duration) linear infinite; animation-delay: var(--delay); }
+  .snow i { position: absolute; top: -12px; left: var(--x); width: var(--size); height: var(--size); border-radius: 50%; background: var(--snow); opacity: .75; animation: fall var(--duration) linear infinite; animation-delay: var(--delay); }
   @keyframes fall { to { transform: translate(var(--drift), 105vh); } }
 
+  /* gothic touch: bats drifting across the snowy sky */
+  .bats { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .bats svg { position: absolute; top: var(--y); left: -44px; width: 26px; height: 19px; color: var(--muted); opacity: .5; animation: fly var(--d) linear infinite; animation-delay: var(--delay); }
+  .bats g { animation: flap .8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes fly { to { transform: translateX(calc(100vw + 90px)); } }
+  @keyframes flap { 50% { transform: scaleY(.55); } }
+
   .tree { position: relative; width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
-  .star { width: 40px; height: 40px; background: var(--accent); clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); margin-bottom: 4px; animation: pop .5s cubic-bezier(.2, .8, .3, 1.2) backwards; }
-  #floors { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+  .arch { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; color: var(--line); pointer-events: none; }
+  .star { position: relative; z-index: 1; width: 40px; height: 40px; background: var(--accent); clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); margin-bottom: 4px; animation: pop .5s cubic-bezier(.2, .8, .3, 1.2) backwards; }
+  #floors { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 
   .floor { position: relative; }
   .tier { position: absolute; inset: 0; background: var(--accent); }
-  .floor:nth-child(even) .tier { background: color-mix(in srgb, var(--accent) 88%, #fff); }
+  .floor:nth-child(even) .tier { background: color-mix(in srgb, var(--accent) 88%, var(--mix)); }
   .floor--empty .tier { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-  .floor--empty::after { content: "Next floor"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; letter-spacing: .05em; color: var(--muted); }
+  .floor--empty::after { content: "Next floor"; position: absolute; inset: 0; display: grid; place-items: center; font-family: Georgia, "Times New Roman", serif; font-size: 12px; font-variant: small-caps; letter-spacing: .12em; color: var(--muted); }
 
   .lights { position: absolute; left: 0; right: 0; bottom: 6px; height: 8px; pointer-events: none; }
   .lights i { position: absolute; bottom: 0; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #fff; animation: twinkle 2.6s ease-in-out infinite; }
   @keyframes twinkle { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 
-  .ornament { position: absolute; top: 0; left: 0; width: var(--ornament); height: var(--ornament); padding: 4px; border: 0; border-radius: 50%; background: var(--card); outline: 1px solid rgb(0 0 0 / .06); cursor: default; display: grid; place-items: center; z-index: 2; animation: pop .45s cubic-bezier(.2, .8, .3, 1.2) backwards; }
+  .ornament { position: absolute; top: 0; left: 0; width: var(--ornament); height: var(--ornament); padding: 4px; border: 0; border-radius: 50%; background: var(--bauble); outline: 1px solid var(--hairline); cursor: default; display: grid; place-items: center; z-index: 2; animation: pop .45s cubic-bezier(.2, .8, .3, 1.2) backwards; }
   .ornament:hover, .ornament:focus-visible { z-index: 6; }
   .ornament img { position: relative; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--card); }
-  .initial { position: absolute; inset: 4px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, #fff); color: var(--accent); display: grid; place-items: center; font-size: 18px; font-weight: 600; }
+  .initial { position: absolute; inset: 4px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 20%, var(--mix)); color: var(--ink); display: grid; place-items: center; font-size: 18px; font-weight: 600; }
   .tip { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
   .ornament:hover .tip, .ornament:focus-visible .tip { opacity: 1; }
   @keyframes pop { from { scale: .3; opacity: 0; } to { scale: 1; opacity: 1; } }
 
-  .trunk { width: 36px; height: 30px; background: #8a5a3b; border-radius: 3px; margin-top: 2px; }
-  .ground { width: min(520px, 92%); height: 22px; background: #e0e8ee; border-radius: 50%; margin-top: -8px; }
+  .trunk { position: relative; z-index: 1; width: 36px; height: 30px; background: #8a5a3b; border-radius: 3px; margin-top: 2px; }
+  .ground { position: relative; z-index: 1; width: min(520px, 92%); height: 22px; background: var(--ground); border-radius: 50%; margin-top: -8px; }
   #empty { text-align: center; color: var(--muted); font-size: 14px; margin: 18px 0 0; }
-  .legend { max-width: 860px; margin: 0 auto; padding: 0 20px 30px; text-align: center; font-size: 12px; color: var(--muted); }
+  .legend { max-width: 860px; margin: 0 auto; padding: 0 20px 30px; text-align: center; font-family: Georgia, "Times New Roman", serif; font-variant: small-caps; letter-spacing: .1em; font-size: 13px; color: var(--muted); }
   #loading, #msg { text-align: center; color: var(--muted); font-size: 14px; }
-  #msg { color: #b00; min-height: 1.4em; }
+  #msg { color: var(--error); min-height: 1.4em; }
 
   .card { max-width: 380px; margin: 40px auto; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px 28px; text-align: center; }
-  .card h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -.02em; }
+  .card h2 { margin: 0 0 6px; font-family: "Unifraktur", "Old English Text MT", Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; }
   .card p { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
   .mini-tree { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 20px; }
   .mini-tree i { display: block; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
@@ -83,10 +134,10 @@
   .mini-tree b { width: 16px; height: 14px; background: #8a5a3b; border-radius: 2px; }
   .btn { display: block; box-sizing: border-box; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
 
-  body.paused .snow i, body.paused .lights i { animation-play-state: paused; }
+  body.paused .snow i, body.paused .lights i, body.paused .bats svg, body.paused .bats g { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .snow { display: none; }
+    .snow, .bats { display: none; }
   }
 </style>
 </head>
@@ -100,6 +151,7 @@
     </div>
   </div>
   <div class="controls">
+    <button id="theme" class="theme-toggle" type="button" aria-label="Switch to dark theme"></button>
     <div id="accents" role="group" aria-label="Accent color"></div>
     <div class="me-chip" id="member-chip" hidden>
       <img id="avatar" alt="" width="28" height="28">
@@ -123,7 +175,16 @@
   <div id="member" hidden>
     <section class="stage" aria-label="Community Christmas tree">
       <div class="snow" id="snow" aria-hidden="true"></div>
+      <div class="bats" aria-hidden="true">
+        <svg viewBox="0 0 28 20" style="--y: 8%; --d: 27s; --delay: -3s" fill="currentColor"><g><path d="M14 4c1.6 0 2.4 1.1 2.8 2.2C18.6 4.6 21 3.2 24 3c-1.7 1.8-2.4 3.6-2.1 5.6.3 2.2 2 4.3 4.1 5.4-3.2.7-5.7-.2-7.7-2.4-.9-1-1.5-2.1-1.9-3.2-.4 1.1-1 2.2-1.9 3.2-2 2.2-4.5 3.1-7.7 2.4 2.1-1.1 3.8-3.2 4.1-5.4.3-2-.4-3.8-2.1-5.6 3 .2 5.4 1.6 7.2 3.2C11.6 5.1 12.4 4 14 4z"/></g></svg>
+        <svg viewBox="0 0 28 20" style="--y: 21%; --d: 34s; --delay: -17s" fill="currentColor"><g><path d="M14 4c1.6 0 2.4 1.1 2.8 2.2C18.6 4.6 21 3.2 24 3c-1.7 1.8-2.4 3.6-2.1 5.6.3 2.2 2 4.3 4.1 5.4-3.2.7-5.7-.2-7.7-2.4-.9-1-1.5-2.1-1.9-3.2-.4 1.1-1 2.2-1.9 3.2-2 2.2-4.5 3.1-7.7 2.4 2.1-1.1 3.8-3.2 4.1-5.4.3-2-.4-3.8-2.1-5.6 3 .2 5.4 1.6 7.2 3.2C11.6 5.1 12.4 4 14 4z"/></g></svg>
+        <svg viewBox="0 0 28 20" style="--y: 13%; --d: 22s; --delay: -9s" fill="currentColor"><g><path d="M14 4c1.6 0 2.4 1.1 2.8 2.2C18.6 4.6 21 3.2 24 3c-1.7 1.8-2.4 3.6-2.1 5.6.3 2.2 2 4.3 4.1 5.4-3.2.7-5.7-.2-7.7-2.4-.9-1-1.5-2.1-1.9-3.2-.4 1.1-1 2.2-1.9 3.2-2 2.2-4.5 3.1-7.7 2.4 2.1-1.1 3.8-3.2 4.1-5.4.3-2-.4-3.8-2.1-5.6 3 .2 5.4 1.6 7.2 3.2C11.6 5.1 12.4 4 14 4z"/></g></svg>
+      </div>
       <div class="tree" id="tree">
+        <svg class="arch" viewBox="0 0 400 560" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M14 560 V246 Q14 110 200 6 Q386 110 386 246 V560" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+          <path d="M36 560 V252 Q36 132 200 38 Q364 132 364 252 V560" stroke-width="1" opacity=".55" vector-effect="non-scaling-stroke"/>
+        </svg>
         <div class="star" aria-hidden="true"></div>
         <div id="floors"></div>
         <div class="trunk" aria-hidden="true"></div>

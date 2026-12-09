@@ -45,6 +45,34 @@ const initAccents = () => {
   setAccent(ACCENTS.some(([, v]) => v === saved) ? saved : ACCENTS[0][1]);
 };
 
+/* ---------- theme (black / white) ---------- */
+
+const applyTheme = (theme, persist = true) => {
+  const dark = theme === "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  if (persist) {
+    try {
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    } catch {
+      /* storage may be unavailable */
+    }
+  }
+  const label = dark ? "Switch to light theme" : "Switch to dark theme";
+  const btn = $("theme");
+  btn.setAttribute("aria-label", label);
+  btn.title = label;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? "#0d1012" : "#f2f5f7";
+};
+
+const initTheme = () => {
+  const dark = document.documentElement.dataset.theme === "dark";
+  applyTheme(dark ? "dark" : "light", false);
+  $("theme").onclick = () => {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  };
+};
+
 /* ---------- snow (CSS-only animation, JS only sprinkles the flakes) ---------- */
 
 const buildSnow = () => {
@@ -270,6 +298,7 @@ document.addEventListener("visibilitychange", () => {
 
 new ResizeObserver(scheduleLayout).observe($("tree"));
 
+initTheme();
 initAccents();
 buildSnow();
 refresh();
