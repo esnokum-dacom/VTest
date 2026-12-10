@@ -1,10 +1,21 @@
-import { sql } from "./_lib.js";
+import { sql, init } from "./_lib.js";
 import { buildJoinNotice } from "./_notice.js";
 
 const TIMEOUT = 3000;
 
+const channelId = async () => {
+  try {
+    await init();
+    const [row] = await sql`SELECT v FROM settings WHERE k = ${"announce_channel_id"}`;
+    if (row?.v) return row.v;
+  } catch (e) {
+    console.warn("settings read failed:", e.message);
+  }
+  return process.env.DISCORD_ANNOUNCE_CHANNEL_ID || null;
+};
+
 export const announceJoin = async (user, { force = false } = {}) => {
-  const channel = process.env.DISCORD_ANNOUNCE_CHANNEL_ID;
+  const channel = await channelId();
   const token = process.env.DISCORD_BOT_TOKEN;
   if (!force && process.env.TREE_ANNOUNCE === "off") return null;
   if (!channel || !token) {

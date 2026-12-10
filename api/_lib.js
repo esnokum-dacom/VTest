@@ -22,6 +22,10 @@ export const init = () =>
       user_id TEXT NOT NULL REFERENCES discord_users(id) ON DELETE CASCADE,
       expires_at TIMESTAMPTZ NOT NULL
     )`;
+    await sql`CREATE TABLE IF NOT EXISTS settings(
+      k TEXT PRIMARY KEY,
+      v TEXT NOT NULL
+    )`;
   })().catch((e) => { ready = undefined; throw e; }));
 
 export const redirectUri = `${process.env.APP_URL}/api/callback`;
