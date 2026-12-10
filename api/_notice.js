@@ -1,6 +1,3 @@
-// Pure builders for the "someone joined the tree" Discord message.
-// Kept free of DB/env access so it can be unit-tested.
-
 import { assignFloors } from "../public/tree.js";
 
 const ACCENT = 0x177a4c;
@@ -12,13 +9,8 @@ const clean = (name) =>
     .trim()
     .slice(0, 80) || "Someone";
 
-/** "Onu#7" once the user has a join number. */
 export const memberTag = (user) => `${clean(user.name)}${user.seq ? `#${user.seq}` : ""}`;
 
-/**
- * Build the message payload for a first-time join.
- * `users` must be ordered by join number (seq), as /api/tree returns them.
- */
 export const buildJoinNotice = ({ user, users, pageUrl = "", roleId = "" } = {}) => {
   const floors = assignFloors(users);
   const index = floors.findIndex((floor) => floor.some((u) => u.id === user.id));
@@ -54,7 +46,6 @@ export const buildJoinNotice = ({ user, users, pageUrl = "", roleId = "" } = {})
   const payload = {
     content: `${roleId ? `<@&${roleId}> ` : ""}🎄 **${who}** is in the tree!`,
     embeds: [embed],
-    // Only the configured role may be pinged, never @everyone from a display name.
     allowed_mentions: { parse: [], roles: roleId ? [roleId] : [] },
   };
 

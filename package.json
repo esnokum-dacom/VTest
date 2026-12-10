@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/tree.test.js tests/notice.test.js tests/ornament.test.js"
+    "test": "node --test tests/tree.test.js tests/notice.test.js tests/ornament.test.js",
+    "reset": "node scripts/reset.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",

@@ -2,7 +2,7 @@ import { assignFloors, layoutFloor, seedFrom, TOP_RATIO } from "./tree.js";
 
 const $ = (id) => document.getElementById(id);
 
-const RADIUS = 26; // ornament outer radius in px (44px avatar + ring)
+const RADIUS = 26;
 const GAP = 10;
 const BASE_HEIGHT = 150;
 
@@ -14,11 +14,8 @@ const ACCENTS = [
   ["Plum", "#6d4c90"],
 ];
 
-// Floors are keyed by their membership, so a re-render or resize never
-// recreates an <img> (no refetch, no flicker) — only transforms change.
 const state = { users: [], floors: [], rendered: new Map() };
 
-/* ---------- accent color ---------- */
 
 const setAccent = (value) => {
   document.documentElement.style.setProperty("--accent", value);
@@ -45,7 +42,6 @@ const initAccents = () => {
   setAccent(ACCENTS.some(([, v]) => v === saved) ? saved : ACCENTS[0][1]);
 };
 
-/* ---------- theme (black / white) ---------- */
 
 const applyTheme = (theme, persist = true) => {
   const dark = theme === "dark";
@@ -54,7 +50,6 @@ const applyTheme = (theme, persist = true) => {
     try {
       localStorage.setItem("theme", dark ? "dark" : "light");
     } catch {
-      /* storage may be unavailable */
     }
   }
   const label = dark ? "Switch to light theme" : "Switch to dark theme";
@@ -73,7 +68,6 @@ const initTheme = () => {
   };
 };
 
-/* ---------- snow (CSS-only animation, JS only sprinkles the flakes) ---------- */
 
 const buildSnow = () => {
   const flakes = Array.from({ length: 34 }, () => {
@@ -88,12 +82,11 @@ const buildSnow = () => {
   $("snow").replaceChildren(...flakes);
 };
 
-/* ---------- avatars ---------- */
 
 const setAvatar = (img, user) => {
   img.onerror = () => {
     if (img.dataset.fallback) {
-      img.remove(); // the initial letter underneath stays visible
+      img.remove();
       return;
     }
     img.dataset.fallback = "1";
@@ -113,7 +106,6 @@ const avatarImg = (user, size) => {
   return img;
 };
 
-/* ---------- tree DOM ---------- */
 
 const createOrnament = (user, index) => {
   const node = document.createElement("button");
@@ -180,7 +172,7 @@ const renderTree = () => {
     }
     entry.index = index;
     entry.root.classList.toggle("floor--empty", users.length === 0);
-    container.append(entry.root); // reorders existing nodes without rebuilding them
+    container.append(entry.root);
   });
 
   for (const [key, entry] of state.rendered) {
@@ -246,7 +238,6 @@ const scheduleLayout = () => {
   });
 };
 
-/* ---------- session / data ---------- */
 
 const show = (member) => {
   $("guest").hidden = member;
@@ -276,7 +267,6 @@ const refresh = async () => {
   }
 };
 
-/* ---------- boot ---------- */
 
 $("logout").onclick = async () => {
   await fetch("/api/logout", { method: "POST" });
@@ -291,7 +281,6 @@ if (new URLSearchParams(location.search).has("error")) {
   history.replaceState(null, "", "/");
 }
 
-// Pause all animation work while the tab is hidden.
 document.addEventListener("visibilitychange", () => {
   document.body.classList.toggle("paused", document.hidden);
 });

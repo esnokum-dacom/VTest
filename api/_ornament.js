@@ -53,14 +53,11 @@ const avatarImage = async (user) => {
         .composite([{ input: circleMask(AVATAR), blend: "dest-in" }])
         .png()
         .toBuffer();
-    } catch {
-      /* try the next source */
-    }
+    } catch {}
   }
   return null;
 };
 
-/** Compose the 512x512 ornament-card PNG for a user row. */
 export const renderOrnament = async (user) => {
   const layers = [];
   const avatar = await avatarImage(user);

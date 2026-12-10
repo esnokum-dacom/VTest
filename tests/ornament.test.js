@@ -18,7 +18,6 @@ test("renders a 512x512 PNG with the avatar inside the bauble", async () => {
   assert.equal(png.readUInt32BE(16), 512);
   assert.equal(png.readUInt32BE(20), 512);
 
-  // Centre of the bauble must be the avatar color, not the white ball.
   const { data, info } = await sharp(png)
     .extract({ left: 256, top: 300, width: 1, height: 1 })
     .raw()

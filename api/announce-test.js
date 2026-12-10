@@ -1,8 +1,6 @@
 import { sql } from "./_lib.js";
 import { announceJoin } from "./_notify.js";
 
-// Protected preview: sends a real announcement for an existing member.
-// Usage: GET /api/announce-test  (Authorization: Bearer $CRON_SECRET)
 export default async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const secret = process.env.CRON_SECRET;

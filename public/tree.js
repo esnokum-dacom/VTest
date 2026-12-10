@@ -1,24 +1,7 @@
-/**
- * Tree model and ornament layout.
- * Pure functions with no DOM access, so they run in the browser and in node:test.
- *
- * Floor rules:
- *  - A floor never holds more than HARD_CAP (8) people.
- *  - Each arrival joins a random floor that still has room.
- *  - As soon as the newest floor reaches SOFT_CAP (6), the next floor is
- *    opened below it, so the tree grows before a floor is completely full.
- *  - The trailing empty floor is kept: it is the "next floor" placeholder.
- *
- * Everything is seeded from the user ids, so the same crowd always produces
- * the same tree across reloads, and a floor only re-layouts when its own
- * membership or width changes.
- */
-
 export const SOFT_CAP = 6;
 export const HARD_CAP = 8;
-export const TOP_RATIO = 0.45; // tier top width relative to its base
+export const TOP_RATIO = 0.45;
 
-/** FNV-1a: stable string -> 32-bit seed. */
 export const seedFrom = (str) => {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) {
@@ -28,7 +11,6 @@ export const seedFrom = (str) => {
   return h >>> 0;
 };
 
-/** mulberry32: small, fast, deterministic PRNG. */
 export const random = (seed) => {
   let a = seed >>> 0;
   return () => {
@@ -39,7 +21,6 @@ export const random = (seed) => {
   };
 };
 
-/** Distribute users (expected pre-sorted by id) into floors. */
 export const assignFloors = (users) => {
   const rand = random(seedFrom(users.map((u) => u.id).join("|")));
   const floors = [[]];
@@ -52,16 +33,10 @@ export const assignFloors = (users) => {
   return floors;
 };
 
-/**
- * Try to fit `count` circles of `radius` inside one tier without overlap.
- * The tier is a trapezoid: base `width`, top `width * TOP_RATIO`, given height.
- * Returns center points, or null when the tier is too small.
- */
 const place = (count, width, height, radius, gap, rand) => {
   const bottomHalf = width / 2;
   const topHalf = (width * TOP_RATIO) / 2;
   const slope = (bottomHalf - topHalf) / height;
-  // Exact distance from a center to either slanted edge must be >= radius.
   const inset = radius * Math.hypot(1, slope);
   const yMin = radius + 4;
   const yMax = height - radius - 4;
@@ -73,7 +48,6 @@ const place = (count, width, height, radius, gap, rand) => {
 
   for (let i = 0; i < count; i++) {
     let spot = null;
-    // Rejection sampling; the gap relaxes (never below touching) on retries.
     for (let attempt = 0; attempt < 250 && !spot; attempt++) {
       const minDist = 2 * radius + (attempt < 150 ? gap : gap / 2);
       const y = yMin + rand() * (yMax - yMin);
@@ -82,7 +56,6 @@ const place = (count, width, height, radius, gap, rand) => {
       const x = width / 2 + (rand() * 2 - 1) * maxOffset;
       if (fits(x, y, minDist)) spot = { x, y };
     }
-    // Deterministic grid sweep as a backstop for crowded tiers.
     if (!spot) {
       const step = Math.max(4, radius / 2);
       for (let y = yMin; y <= yMax && !spot; y += step) {
@@ -98,10 +71,6 @@ const place = (count, width, height, radius, gap, rand) => {
   return placed;
 };
 
-/**
- * Layout one floor. Grows the tier taller rather than ever overlapping.
- * Returns { height, positions: [{ id, x, y }] } in tier-local pixels.
- */
 export const layoutFloor = (users, { width, height = 150, radius = 26, gap = 10, seed = 1 } = {}) => {
   if (!users.length) return { height, positions: [] };
   const rand = random(seed);
@@ -113,7 +82,6 @@ export const layoutFloor = (users, { width, height = 150, radius = 26, gap = 10,
     }
     h = Math.round(h * 1.3);
   }
-  // Degenerate sizes (tiny width): stack in a column. Still zero overlap.
   const step = 2 * radius + gap;
   return {
     height: users.length * step + 2 * radius,

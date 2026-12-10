@@ -3,11 +3,6 @@ import { buildJoinNotice } from "./_notice.js";
 
 const TIMEOUT = 3000;
 
-/**
- * Post a first-join announcement to Discord.
- * Returns the created message, or null when announcements are disabled.
- * Throws on Discord/network failure so callers can log it.
- */
 export const announceJoin = async (user, { force = false } = {}) => {
   const channel = process.env.DISCORD_ANNOUNCE_CHANNEL_ID;
   const token = process.env.DISCORD_BOT_TOKEN;

@@ -11,7 +11,6 @@ export const init = () =>
       name TEXT NOT NULL,
       avatar TEXT NOT NULL
     )`;
-    // Join order for the "Name#N" tag, plus a timestamp for announcements.
     await sql`ALTER TABLE discord_users ADD COLUMN IF NOT EXISTS seq BIGINT`;
     await sql`ALTER TABLE discord_users ADD COLUMN IF NOT EXISTS joined_at TIMESTAMPTZ NOT NULL DEFAULT now()`;
     await sql`CREATE SEQUENCE IF NOT EXISTS discord_users_seq`;

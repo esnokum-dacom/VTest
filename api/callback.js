@@ -49,7 +49,6 @@ export default async (req, res) => {
       try {
         await announceJoin(user);
       } catch (e) {
-        // Never fail a login because the announcement failed.
         console.error("join announcement failed:", e.message);
       }
     } else {
