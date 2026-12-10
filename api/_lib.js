@@ -11,6 +11,13 @@ export const init = () =>
       name TEXT NOT NULL,
       avatar TEXT NOT NULL
     )`;
+    // Join order for the "Name#N" tag, plus a timestamp for announcements.
+    await sql`ALTER TABLE discord_users ADD COLUMN IF NOT EXISTS seq BIGINT`;
+    await sql`ALTER TABLE discord_users ADD COLUMN IF NOT EXISTS joined_at TIMESTAMPTZ NOT NULL DEFAULT now()`;
+    await sql`CREATE SEQUENCE IF NOT EXISTS discord_users_seq`;
+    await sql`ALTER TABLE discord_users ALTER COLUMN seq SET DEFAULT nextval('discord_users_seq')`;
+    await sql`UPDATE discord_users SET seq = nextval('discord_users_seq') WHERE seq IS NULL`;
+    await sql`CREATE UNIQUE INDEX IF NOT EXISTS discord_users_seq_unique ON discord_users(seq)`;
     await sql`CREATE TABLE IF NOT EXISTS sessions(
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES discord_users(id) ON DELETE CASCADE,

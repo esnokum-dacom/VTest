@@ -128,7 +128,7 @@ const createOrnament = (user, index) => {
 
   const tip = document.createElement("span");
   tip.className = "tip";
-  tip.textContent = user.name;
+  tip.textContent = user.seq ? `${user.name} · #${user.seq}` : user.name;
 
   node.append(initial, avatarImg(user, 44), tip);
   return node;

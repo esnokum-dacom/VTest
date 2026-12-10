@@ -7,8 +7,8 @@ export default async (req, res) => {
   const id = await session(req);
   if (!id) return res.status(401).json({ error: "not logged in" });
   const [[me], users] = await Promise.all([
-    sql`SELECT id, name, avatar FROM discord_users WHERE id = ${id}`,
-    sql`SELECT id, name, avatar FROM discord_users ORDER BY id`,
+    sql`SELECT id, name, avatar, seq FROM discord_users WHERE id = ${id}`,
+    sql`SELECT id, name, avatar, seq FROM discord_users ORDER BY seq NULLS LAST, id`,
   ]);
   res.json({ me, users });
 };

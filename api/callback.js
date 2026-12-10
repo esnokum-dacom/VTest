@@ -1,4 +1,5 @@
 import { sql, init, createSession, redirectUri, avatarUrl } from "./_lib.js";
+import { announceJoin } from "./_notify.js";
 
 const clearState = "oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=0";
 
@@ -36,9 +37,24 @@ export default async (req, res) => {
     });
 
     await init();
-    await sql`INSERT INTO discord_users(id, name, avatar)
-      VALUES(${u.id}, ${u.global_name || u.username}, ${avatarUrl(u)})
-      ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, avatar = EXCLUDED.avatar`;
+    const name = u.global_name || u.username;
+    const avatar = avatarUrl(u);
+    const [created] = await sql`INSERT INTO discord_users(id, name, avatar)
+      VALUES(${u.id}, ${name}, ${avatar})
+      ON CONFLICT (id) DO NOTHING
+      RETURNING id`;
+
+    if (created) {
+      const [user] = await sql`SELECT id, name, avatar, seq FROM discord_users WHERE id = ${u.id}`;
+      try {
+        await announceJoin(user);
+      } catch (e) {
+        // Never fail a login because the announcement failed.
+        console.error("join announcement failed:", e.message);
+      }
+    } else {
+      await sql`UPDATE discord_users SET name = ${name}, avatar = ${avatar} WHERE id = ${u.id}`;
+    }
 
     res.setHeader("Set-Cookie", [await createSession(u.id), clearState]);
     res.redirect(302, "/");

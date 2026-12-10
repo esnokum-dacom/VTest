@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/tree.test.js"
+    "test": "node --test tests/tree.test.js tests/notice.test.js tests/ornament.test.js"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.0.0"
+    "@neondatabase/serverless": "^1.0.0",
+    "sharp": "^0.35.6"
   }
 }
